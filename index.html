@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<!-- Entry page: ChronoTune learning rooms, clock/camera workspace, and teaching controls. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時光樂章 ChronoTune v4.0 — 古典魔法星象儀 × 十二平均律互動教具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="magic-motes" id="magicMotes" aria-hidden="true"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">◷</div>
+      <div>
+        <h1>時光樂章 ChronoTune <span style="font-size:12px;font-weight:700;color:#d6b267">v4.0</span></h1>
+        <p id="brandTagline">古典魔法星象儀 × 色彩鏡頭辨識實體教具 × 十二平均律 12-TET</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <nav class="main-mode-switch" aria-label="主要學習模式">
+        <button class="main-mode-btn active" id="btnModeArabic" data-main="arabic" type="button">🔢 阿拉伯數字模式</button>
+        <button class="main-mode-btn" id="btnModeRoman" data-main="roman" type="button">🏛️ 羅馬數字模式</button>
+      </nav>
+      <button class="simple-mode-toggle" id="btnSimpleMode" type="button" aria-pressed="false">🎈 低年級簡易模式：關</button>
+      <button class="arcane-nav-btn" id="btnClassroomClearMode" type="button" aria-pressed="false">📽️ 課堂清晰模式：關</button>
+      <button class="arcane-nav-btn" id="btnTeacherMode" type="button" aria-pressed="false">🎓 教學者模式：關</button>
+      <button class="arcane-nav-btn" id="btnToggleSfx" type="button">✨ 音效：開</button>
+      <button class="arcane-nav-btn" id="globalHomeButton" type="button">⌂ 主選單</button>
+    </div>
+  </div>
+</header>
+
+<main id="appMain">
+  <!-- Pages are populated by the Multi-Page Field Guide script below -->
+</main>
+
+<!-- Reusable Full-Width Clock & Camera Workspace (mounted dynamically inside Clock / Music / Challenge rooms) -->
+<div id="workspaceTemplate" class="hidden">
+  <div id="mainWorkspaceGrid">
+    <!-- Floating Top Controls (Input Mode + Collapsible Overlay Menu Triggers) -->
+    <div class="stage-topbar" id="stageTopbar">
+      <div class="stage-bar-group" role="group" aria-label="切換輸入方式">
+        <button type="button" class="stage-toggle-btn" id="btnUseCameraMode" aria-pressed="false">📷 實體鏡頭辨識</button>
+        <button type="button" class="stage-toggle-btn teal-active" id="btnUseMouseMode" aria-pressed="true">🖱️ 滑鼠互動錶盤</button>
+      </div>
+      <div class="stage-bar-group">
+        <button type="button" class="stage-toggle-btn hidden" id="btnToggleMusicDrawer" aria-expanded="false" aria-controls="musicDrawer">🎼 音樂記譜與樂器</button>
+        <button type="button" class="stage-toggle-btn" id="btnToggleToolsDrawer" aria-expanded="false" aria-controls="toolsDrawer">⚙️ 錶盤／鏡頭功能</button>
+      </div>
+    </div>
+
+    <!-- CENTERED FULL-WIDTH INTERACTIVE CLOCK CARD -->
+    <section class="card" id="clockCard" aria-label="滑鼠互動錶盤">
+      <div class="clock-wrap" id="clockWrap">
+        <svg viewBox="0 0 400 400" role="img" aria-label="時光樂章互動時鐘">
+          <defs>
+            <radialGradient id="parchmentDial" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#fffdf6"/>
+              <stop offset="70%" stop-color="#f5ead2"/>
+              <stop offset="100%" stop-color="#e3d0ab"/>
+            </radialGradient>
+            <linearGradient id="brassBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ebd08c"/>
+              <stop offset="50%" stop-color="#ad863e"/>
+              <stop offset="100%" stop-color="#694d1e"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Brass Bezel & Antique Parchment Face -->
+          <circle cx="200" cy="200" r="193" fill="url(#brassBezel)"/>
+          <circle cx="200" cy="200" r="186" fill="url(#parchmentDial)" stroke="#7c5d27" stroke-width="2"/>
+          <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(148, 111, 48, 0.42)" stroke-width="1.3"/>
+
+          <!-- R2 Blue Track & R1 Red Track Guides -->
+          <circle cx="200" cy="200" r="138" fill="none" stroke="rgba(30,100,230,0.22)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="200" cy="200" r="98" fill="none" stroke="rgba(229,57,53,0.24)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+          <!-- 60 Ticks, 12 Numerals & Outer Music Hints -->
+          <g id="clockTicks"></g>
+          <g id="clockNumerals"></g>
+          <g id="clockMusicHints"></g>
+
+          <!-- Magnetic Guide Dashed Line -->
+          <line id="magneticGuide" x1="200" y1="200" x2="200" y2="104" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round" opacity="0"/>
+
+          <g id="challengeAnswerGuide" class="challenge-answer-guide hidden" aria-hidden="true">
+            <line id="challengeHourGuide" x1="200" y1="200" x2="200" y2="108" class="challenge-guide-hour"/>
+            <circle id="challengeHourTarget" cx="200" cy="108" r="5" class="challenge-guide-target challenge-guide-hour"/>
+            <line id="challengeMinuteGuide" x1="200" y1="200" x2="200" y2="54" class="challenge-guide-minute"/>
+            <circle id="challengeMinuteTarget" cx="200" cy="54" r="5" class="challenge-guide-target challenge-guide-minute"/>
+          </g>
+
+          <!-- Red Hour Hand (內圈 R1) -->
+          <g id="hourHandGroup">
+            <line x1="200" y1="200" x2="200" y2="108" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round"/>
+            <polygon points="200,84 189,112 211,112" fill="#e53935" stroke="#ffffff" stroke-width="1.5"/>
+          </g>
+          <!-- Blue Minute Hand (外圈 R2) -->
+          <g id="minuteHandGroup">
+            <line x1="200" y1="200" x2="200" y2="66" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+            <polygon points="200,44 191,69 209,69" fill="#1e64e6" stroke="#ffffff" stroke-width="1.5"/>
+          </g>
+
+          <!-- Wide Hit Targets for Mouse/Touch Drag -->
+          <line id="hourHit" class="hand-hit" x1="200" y1="200" x2="200" y2="96" data-hand="hour"/>
+          <line id="minuteHit" class="hand-hit" x1="200" y1="200" x2="200" y2="54" data-hand="minute"/>
+
+          <!-- Fixed Center Synchronized Angle Disc (0° ~ 330°) -->
+          <g id="angleDisc">
+            <circle cx="200" cy="200" r="56" fill="#fffdf7" stroke="#102c43" stroke-width="2.2"/>
+            <g id="angleDiscTicks"></g>
+            <g id="angleDiscLabels"></g>
+            <circle cx="200" cy="200" r="5.5" fill="#102c43"/>
+          </g>
+        </svg>
+        <div class="angle-reading-control">
+          <label><input type="checkbox" id="toggleAngleDisplay"> 📐 顯示時針與分針夾角</label>
+          <output id="angleReadout" class="hidden" aria-live="polite">0°</output>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL-WIDTH LOCAL WEBRTC CAMERA RECOGNITION STAGE -->
+    <section id="cameraPanel" class="hidden" aria-label="實體教具色彩鏡頭辨識">
+      <div class="cam-stage" id="camStage">
+        <video id="camVideo" autoplay playsinline muted class="hidden"></video>
+        <canvas id="camCanvas" width="640" height="480"></canvas>
+        <div class="cam-guide-chip">紅色時針放內圈・藍色分針放外圈・12 點對準上方綠色標記</div>
+        <div class="cam-alignment-badge hidden" id="camAlignmentBadge" role="status" aria-live="polite"></div>
+        <div class="cam-detection-warning hidden" id="camDetectionWarning" role="status" aria-live="polite"></div>
+        <div class="cam-placeholder" id="camPlaceholder">
+          <div style="font-size:38px">🎯</div>
+          <p>將實體時鐘對準畫面圓框與上方綠色 12 點標記<br>內圈偵測<b style="color:#f87171">紅色時針塊 (R1)</b>・外圈偵測<b style="color:#60a5fa">藍色分針塊 (R2)</b></p>
+          <button class="btn teal lg" id="btnStartCamHero" type="button">▶ 啟動鏡頭辨識</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINIMAL BOTTOM LIVE FEEDBACK PILL (Time + Voice / Music Feedback) -->
+    <div class="stage-live-hud" id="stageLiveHud">
+      <div class="dwell-live-wrap hidden" id="dwellLiveWrap">
+        <span class="dwell-badge" id="dwellBadge">⏱️ 時針停留中，1 秒後報讀幾點…</span>
+        <div class="dwell-bar-track hidden" id="dwellBarWrap">
+          <div class="dwell-bar-fill" id="dwellBarFill"></div>
+        </div>
+      </div>
+      <div class="speech-bubble hidden" id="speechBubble" aria-live="polite">🗣️ 語音報讀：「準備就緒」</div>
+      <div class="live-pill-bar">
+        <span class="digital" id="digitalTime">03:45</span>
+        <span class="spoken" id="spokenTime">下午三點四十五分</span>
+        <span class="live-music-chip" id="liveFeedbackChip">🎵 D#4 · 四分(1拍)</span>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE OVERLAY DRAWER 1: ALL PAIRED CLOCK & CAMERA TOOLS -->
+    <aside class="overlay-drawer hidden" id="toolsDrawer" aria-label="錶盤與鏡頭功能選單">
+      <div class="drawer-header">
+        <strong>⚙️ 錶盤／鏡頭功能選單</strong>
+        <button type="button" class="drawer-close-btn" data-close-drawer="toolsDrawer">✕ 收合</button>
+      </div>
+      <div class="drawer-body">
+        <!-- Voice / Music Feedback Mode -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <span>🔊 指針辨識聲音反饋模式</span>
+          </div>
+          <div class="segmented">
+            <button class="seg-btn active" id="btnAudioMusic" data-audio="music" type="button">🎹 樂音反饋</button>
+            <button class="seg-btn" id="btnAudioVoice" data-audio="voice" type="button">🗣️ 語音讀報</button>
+          </div>
+          <div class="voice-toolbar hidden" id="voiceToolbar">
+            <span class="voice-status" id="voiceStatusText">語音引擎：偵測系統中文語音中…</span>
+            <button class="btn sm accent" id="btnTestVoice" type="button">🔊 測試語音</button>
+          </div>
+        </div>
+
+        <!-- Clock Quick & Clutch Controls -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <span>🕰️ 錶盤控制與齒輪比例</span>
+            <button class="btn sm primary" id="btnAmPm" type="button">PM 下午</button>
+          </div>
+          <div class="row">
+            <button class="btn sm" id="btnMinusH" type="button">時針 −1</button>
+            <button class="btn sm" id="btnPlusH" type="button">時針 +1</button>
+            <button class="btn sm" id="btnMinusM" type="button">分針 −5</button>
+            <button class="btn sm" id="btnPlusM" type="button">分針 +5</button>
+            <button class="btn sm primary" id="btnClutch" type="button">🔗 連動開關：分針帶動時針 (12:1)</button>
+            <button class="btn sm" id="btnReset12" type="button">重設 12:00</button>
+          </div>
+          <div class="chips">
+            <span class="chip red" id="chipHourAngle">🔴 時針：112.5°</span>
+            <span class="chip blue" id="chipMinAngle">🔵 分針：270°</span>
+            <span class="chip gold" id="chipMusicNow">🎵 音高：D#4 · 四分(1拍)</span>
+          </div>
+        </div>
+
+        <!-- Roman Numeral X-Ray Lens (Shown in Roman Mode) -->
+        <div class="roman-lens-box hidden" id="romanLensBox">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px">
+            <strong>🔍 羅馬數字透視鏡</strong>
+            <label style="font-size:12px"><input type="checkbox" id="chkRomanLens" checked> 開啟拆解算式</label>
+          </div>
+          <div id="romanLensText">時針指向 III = 3（1 + 1 + 1）；IV = 4（5 − 1）、IX = 9（10 − 1）。</div>
+        </div>
+
+        <!-- Camera Recognition Controls -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <span>📷 實體教具色彩鏡頭辨識</span>
+          </div>
+          <span class="privacy-badge">100% 本地程式運算・絕不回傳雲端 AI</span>
+          <div class="info-box" id="cameraPurpose">實體教具控制模式：紅色時針塊控制時數／音高，藍色分針塊控制分鐘／拍長。</div>
+          <div class="row">
+            <button class="btn teal sm" id="btnStartCam" type="button">▶ 啟動鏡頭辨識</button>
+            <button class="btn danger sm hidden" id="btnStopCam" type="button">■ 關閉鏡頭</button>
+            <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px">
+              <input type="checkbox" id="chkMirror" checked> 前鏡頭鏡像
+            </label>
+          </div>
+          <label style="font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span id="camSensLabel">色塊靈敏度</span>
+            <input type="range" id="camSens" min="40" max="150" value="85" style="flex:1">
+          </label>
+          <div class="camera-sensitivity-presets" role="group" aria-label="環境光靈敏度預設">
+            <button class="btn sm" type="button" data-camera-sensitivity="110">教室明亮</button>
+            <button class="btn sm" type="button" data-camera-sensitivity="85" aria-pressed="true">一般室內</button>
+            <button class="btn sm" type="button" data-camera-sensitivity="60">微暗／投影反光</button>
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:2px">
+            <span id="camStatusText">狀態：尚未啟動鏡頭</span>
+            <span id="camDetectText">紅塊：--° ｜ 藍塊：--°</span>
+          </div>
+          <div class="camera-music-readout" id="camMusicReadout">即時反饋：等待紅藍色塊辨識…</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLLAPSIBLE OVERLAY DRAWER 2: MUSIC NOTATION (ONLY IN MUSIC WORKSHOP!) -->
+    <aside class="overlay-drawer wide hidden" id="musicDrawer" aria-label="音樂記譜與樂器工坊">
+      <div class="drawer-header">
+        <strong>🎼 音樂記譜與樂器工坊</strong>
+        <button type="button" class="drawer-close-btn" data-close-drawer="musicDrawer">✕ 收合</button>
+      </div>
+      <div class="drawer-body" id="panelExplore">
+        <div class="info-box" id="exploreInfo">
+          拖曳紅色時針選擇十二平均律 12 個半音，拖曳藍色分針依每 5 小格循環控制拍長（+0 全音符 4 拍 → +4 十六分音符 0.25 拍）。
+        </div>
+        <div class="note-length-guide" aria-label="分針位置對應音符拍長">
+          <span>🔵 0 格：全音符 4 拍</span>
+          <span>🟢 1 格：二分音符 2 拍</span>
+          <span>🟡 2 格：四分音符 1 拍</span>
+          <span>🟠 3 格：八分音符 0.5 拍</span>
+          <span>🔴 4 格：十六分音符 0.25 拍</span>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <span id="exploreTitle">🔢 阿拉伯模式：12-TET 單音旋律 × 5 格拍長</span>
+          </div>
+          <div class="pitch-display-switch" role="group" aria-label="音高顯示模式">
+            <span>音高顯示</span>
+            <button class="seg-btn active" id="btnPitchDisplayNotes" type="button" aria-pressed="true">音名 C4</button>
+            <button class="seg-btn" id="btnPitchDisplaySolfege" type="button" aria-pressed="false">唱名／簡譜 Do（1）</button>
+          </div>
+          <div class="row">
+            <label style="font-size:12.5px;font-weight:700">音色
+              <select id="instSelect">
+                <option value="piano">🎹 溫暖鋼琴</option>
+                <option value="marimba">🪘 清脆木琴</option>
+                <option value="guitar">🎸 尼龍吉他</option>
+              </select>
+            </label>
+            <label id="octaveWrap" style="font-size:12.5px;font-weight:700">八度
+              <select id="octaveSelect">
+                <option value="3">低八度 (C3–B3)</option>
+                <option value="4" selected>中央八度 (C4–B4)</option>
+                <option value="5">高八度 (C5–B5)</option>
+              </select>
+            </label>
+            <label id="scaleWrap" class="hidden" style="font-size:12.5px;font-weight:700">調式
+              <select id="scaleSelect">
+                <option value="major" selected>大調 (Major)</option>
+                <option value="minor">自然小調 (Minor)</option>
+              </select>
+            </label>
+            <label style="font-size:12.5px;font-weight:700">BPM
+              <input type="number" id="bpmInput" min="40" max="180" value="100" style="width:62px">
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn primary sm" id="btnPreviewSound" type="button">▶ 試聽</button>
+          <button class="btn sm" id="btnPlayTwinkleSample" type="button">🎵 試聽範本曲（小星星）</button>
+          <button class="btn teal sm" id="btnRecordNote" type="button">＋ 記譜</button>
+          <button class="btn accent sm" id="btnPlaySeq" type="button">♫ 播放整首</button>
+          <button class="btn sm" id="btnUndoNote" type="button">↩ 復原</button>
+          <button class="btn sm" id="btnClearSeq" type="button">🗑️ 清除</button>
+          <button class="btn sm primary" id="btnExportWav" type="button">⬇️ WAV</button>
+        </div>
+
+        <div class="row" id="camMusicActions">
+          <button class="btn primary sm" type="button" id="btnCamRecordNote">📷♫ 將目前辨識樂音記錄至五線譜</button>
+        </div>
+
+        <div class="staff-wrap">
+          <svg id="staffSvg" width="540" height="122" viewBox="0 0 540 122"></svg>
+        </div>
+        <div class="note-chips" id="noteChips"></div>
+        <p class="music-status-note" id="musicStatusNote">提示：移動指針或實體教具後按「＋ 記譜」，即可收錄並匯出 WAV 音檔。</p>
+      </div>
+    </aside>
+
+    <!-- CHALLENGE MODE: START SCREEN OVERLAY (ONLY IN CHALLENGE ROOM) -->
+    <div id="challengeStartOverlay" class="hidden">
+      <div class="card challenge-start-card" id="challengeStartPanel">
+        <div style="font-size:40px">🏆</div>
+        <h3 id="challengeStartTitle">問題挑戰場</h3>
+        <p id="challengeStartDesc">困難：連續答對 7 題；標準：累計答對 5 題；入門：累計答對 3 題。限時可選 40 秒、60 秒或不限時。</p>
+        <label for="challengeDifficulty">選擇過關條件
+          <select id="challengeDifficulty">
+            <option value="hard">困難：連續答對 7 題</option>
+            <option value="standard" selected>標準：累計答對 5 題</option>
+            <option value="entry">入門：累計答對 3 題</option>
+          </select>
+        </label>
+        <label for="challengeTimeLimit">每題限時
+          <select id="challengeTimeLimit">
+            <option value="40" selected>40 秒</option>
+            <option value="60">60 秒</option>
+            <option value="0">不限時</option>
+          </select>
+        </label>
+        <div class="challenge-results hidden" id="challengeResultCard" aria-live="polite"></div>
+        <button class="btn primary lg" id="btnStartChallenge" type="button">▶ 開始答題</button>
+      </div>
+    </div>
+
+    <!-- CHALLENGE MODE: COMPACT ACTIVE HUD (NEVER BLOCKS CLOCK HANDS!) -->
+    <section id="challengePlayHud" class="hidden" aria-label="挑戰題目與倒數計時">
+      <div class="challenge-hud-head">
+        <strong id="challengeTitle">🏆 時間 × 音樂隨機挑戰</strong>
+        <span class="chip gold" id="scoreBadge">累計答對：0 / 5</span>
+      </div>
+      <div class="challenge-timer-line">
+        <span id="challengeTimerLabel">⏳ 本題剩餘時間</span>
+        <span><strong id="challengeTimer">40</strong> 秒</span>
+      </div>
+      <div class="challenge-timer-track"><div id="challengeTimerFill"></div></div>
+      <div class="q-box" id="questionText">按下開始答題後隨機出題。</div>
+      <div class="steady-wrap">
+        <div class="steady-head">
+          <span id="steadyLabel">📷 鏡頭穩定 2 秒自動判定</span>
+          <span id="steadyPct">0%</span>
+        </div>
+        <div class="steady-track"><div class="steady-fill" id="steadyFill"></div></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn accent sm" id="btnCheckAnswer" type="button">✅ 確認作答</button>
+        <button class="btn sm teal" id="btnOpenCamFromChallenge" type="button">📷 啟動鏡頭</button>
+        <button class="btn sm" id="btnRestartChallenge" type="button">↺ 重來</button>
+      </div>
+      <div class="feedback-box" id="challengeFeedback" aria-live="polite"></div>
+    </section>
+  </div>
+</div>
+
+<div id="achToast" role="status" aria-live="polite"></div>
+
+<footer>
+  《時光樂章 ChronoTune》v4.0 ｜ 古典魔法星象儀介面 × 100% 純前端本地運算・零雲端 AI 上傳・支援滑鼠、觸控、鍵盤與紅藍色塊實體教具鏡頭辨識
+</footer>
+
+<!-- Local scene data includes all original sky-observatory scene definitions. -->
+<script src="scripts/sky-scene-data.js"></script>
+
+<!-- ================= MULTI-PAGE FIELD GUIDE SHELL ================= -->
+<script src="scripts/page-shell.js"></script>
+
+
+<div id="chronoTutorBackdrop" class="chrono-tutor-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chronoTutorTitle">
+  <section class="chrono-tutor">
+    <header class="chrono-tutor-head">
+      <div><strong id="chronoTutorTitle">✨ 時光學院導覽導師</strong><small id="chronoTutorSubtitle">互動式學習說明</small></div>
+      <div class="chrono-tutor-head-actions">
+        <button class="chrono-tutor-text-toggle" id="btnTutorTextSize" type="button" aria-pressed="false">🔎 大字</button>
+        <button class="chrono-tutor-close" id="chronoTutorClose" type="button">✕ 關閉教學</button>
+      </div>
+    </header>
+    <div class="chrono-tutor-content">
+      <div class="chrono-tutor-intro" id="chronoTutorIntro"></div>
+      <div class="chrono-tutor-topics" id="chronoTutorTopics"></div>
+      <div class="chrono-chat-log" id="chronoTutorLog" aria-live="polite"></div>
+      <form class="chrono-chat-form" id="chronoTutorForm">
+        <input id="chronoTutorInput" type="text" autocomplete="off" placeholder="輸入問題，例如：羅馬數字 IV 為什麼是 4？" aria-label="輸入教學問題">
+        <button type="submit">送出</button>
+      </form>
+      <div class="chrono-tutor-note">教學回答依本頁預先編寫的功能說明與時鐘知識庫提供，不會連線至外部 AI。鏡頭示範需由使用者自行允許相機權限。</div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CORE APPLICATION LOGIC ================= -->
+<script src="scripts/chrono-app.js"></script>
+
+
+<!-- ================= TEACHER MODE SIDEBAR (手冊 p.6-7) ================= -->
+<button id="teacherSidebarToggle" type="button" aria-label="開啟或收合教師側邊欄">🎓 教師面板</button>
+<aside id="teacherSidebar" aria-label="教師模式側邊欄">
+  <h4>
+    <span>🎓 教師教學面板</span>
+    <button id="tsCloseBtn" class="ts-btn" type="button">收合</button>
+  </h4>
+
+  <div class="ts-section">
+    <div class="ts-section-title">📊 年級篩選與重點</div>
+    <div class="ts-btn-row" id="tsGradeBtns">
+      <button class="ts-btn active" data-grade="1" type="button">一年級</button>
+      <button class="ts-btn" data-grade="2" type="button">二年級</button>
+      <button class="ts-btn" data-grade="3" type="button">三年級</button>
+      <button class="ts-btn" data-grade="4" type="button">四年級</button>
+    </div>
+    <div id="tsGradeInfo" style="margin-top:6px;font-size:12px;color:#e9dfc9;"></div>
+  </div>
+
+  <div class="ts-section">
+    <div class="ts-section-title">📖 當前功能室教學卡</div>
+    <div id="tsRoomCard" style="font-size:12px;"></div>
+  </div>
+
+  <div class="ts-section">
+    <div class="ts-section-title">🎬 投影控制</div>
+    <div class="ts-btn-row">
+      <button class="ts-btn" id="tsToggleZoomClock" type="button">放大鐘面：關</button>
+      <button class="ts-btn" id="tsToggleClassroomClear" type="button" aria-pressed="false">📽️ 課堂清晰模式：關</button>
+    </div>
+  </div>
+
+  <div class="ts-section">
+    <div class="ts-section-title">📝 課後錯誤類型紀錄（匿名）</div>
+    <div id="tsErrorLog"></div>
+    <div class="ts-btn-row" style="margin-top:8px;">
+      <button class="ts-btn" id="tsResetErrors" type="button">重置紀錄</button>
+    </div>
+  </div>
+
+  <div class="ts-note">
+    提醒：本網頁為單一檔案、沒有登入功能。教師模式僅以開關切換，學生也能打開，答案類資訊請斟酌放入。
+  </div>
+</aside>
+
+<script src="scripts/teacher-mode.js"></script>
+</body>
+</html>
